@@ -1,31 +1,18 @@
-import { useMemo, useState } from "react";
-import { Box, Button, Card, CardContent, Chip, Container, Stack, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Chip, Container, Stack, Typography, CircularProgress } from "@mui/material";
 import FormatQuoteIcon from "@mui/icons-material/FormatQuote";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
-import { QUOTES, type Quote } from "./constant";
+import { useQuote } from "./hooks/useQuote";
 
-function getRandomIndex(max: number, exclude?: number): number {
-  if (max <= 1) return 0;
-  let idx = Math.floor(Math.random() * max);
-  while (idx === exclude) {
-    idx = Math.floor(Math.random() * max);
-  }
-  return idx;
-}
 
 export default function App() {
-  const [currentIndex, setCurrentIndex] = useState(() => getRandomIndex(QUOTES.length));
-  const current: Quote = useMemo(() => QUOTES[currentIndex], [currentIndex]);
 
-  const handleNewQuote = () => {
-    setCurrentIndex((prev) => getRandomIndex(QUOTES.length, prev));
-  };
+  const { quote, loading, error, fetchQuote } = useQuote();
 
   return (
     <Box
       sx={{
-        minHeight: "100vh",
-        minWidth: "100vw",
+        height: "100vh",
+        width: "100vw",
         bgcolor: "background.default",
         backgroundImage:
           "radial-gradient(circle at 20% 20%, rgba(99,102,241,0.15), transparent 40%), radial-gradient(circle at 80% 0%, rgba(16,185,129,0.15), transparent 40%)",
@@ -51,37 +38,41 @@ export default function App() {
                   Random Quote
                 </Typography>
               </Stack>
+              
+              {error && <Typography color="error">{error}</Typography>}
+              {quote && (
+                <>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 500,
+                      lineHeight: 1.5,
+                      letterSpacing: 0.2
+                    }}
+                  >
+                    “{quote?.quote}”
+                  </Typography>
 
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 500,
-                  lineHeight: 1.5,
-                  letterSpacing: 0.2
-                }}
-              >
-                “{current.quote}”
-              </Typography>
-
-              <Stack direction="row" alignItems="center" justifyContent="space-between">
-                <Typography variant="subtitle1" color="text.secondary">
-                  — {current.author}
-                </Typography>
-                <Chip
-                  label={current.category}
-                  variant="outlined"
-                  sx={{ textTransform: "capitalize", fontWeight: 600 }}
-                />
-              </Stack>
-
+                  <Stack direction="row" alignItems="center" justifyContent="space-between">
+                    <Typography variant="subtitle1" color="text.secondary">
+                      — {quote?.author}
+                    </Typography>
+                    <Chip
+                      label={quote?.category}
+                      variant="outlined"
+                      sx={{ textTransform: "capitalize", fontWeight: 600 }}
+                    />
+                  </Stack>
+                </>
+              )}
               <Box textAlign="right" mt={1}>
                 <Button
-                  onClick={handleNewQuote}
+                  onClick={fetchQuote}
                   variant="contained"
                   endIcon={<AutorenewIcon />}
                   sx={{ borderRadius: 999 }}
                 >
-                  New Quote
+                  {loading ? "Loading..." : "New Quote"}
                 </Button>
               </Box>
             </Stack>
@@ -95,7 +86,7 @@ export default function App() {
           textAlign="center"
           mt={2}
         >
-          Tips: Click “New Quote” to see another one. Data loaded locally from <code>constant.ts</code>.
+          Tips: Click “New Quote” to see another one. Data loaded from the API.
         </Typography>
       </Container>
     </Box>
